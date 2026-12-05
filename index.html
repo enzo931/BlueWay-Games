@@ -1,0 +1,682 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BlueWay - Jogos e Aventuras</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        bw: {
+                            blue: '#4A90E2',
+                            darkBlue: '#2A68B2',
+                            lightBlue: '#EBF3FB',
+                            accentBg: '#F4F8FC',
+                            cardBorder: '#BCE0FD',
+                            tagSocial: '#E1F0FF',
+                            tagEmotion: '#E8E1FF',
+                            tagCognition: '#D8F3DC',
+                            yellow: '#FFD166',
+                        }
+                    },
+                    fontFamily: {
+                        fredoka: ['Fredoka', 'sans-serif'],
+                        nunito: ['Nunito', 'sans-serif']
+                    },
+                    borderRadius: {
+                        'bw': '20px',
+                        'bw-pill': '50px'
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            font-family: 'Nunito', sans-serif;
+            background-color: #F8FAFC;
+            color: #2D3748;
+            user-select: none;
+            -webkit-user-select: none;
+        }
+        h1, h2, h3, h4, .font-heading {
+            font-family: 'Fredoka', sans-serif;
+        }
+        .bw-card-shadow {
+            box-shadow: 0 10px 25px -5px rgba(74, 144, 226, 0.1), 0 8px 10px -6px rgba(74, 144, 226, 0.05);
+        }
+        .block-anim {
+            transition: all 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+        @keyframes pulse-turn {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+        }
+        .turn-active {
+            animation: pulse-turn 1.5s infinite;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col bg-[#FAF7F2]">
+
+    <!-- NAVBAR -->
+    <header class="bg-white border-b border-bw-cardBorder sticky top-0 z-30 px-4 lg:px-12 py-3 shadow-sm">
+        <div class="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-4">
+            <div class="flex items-center space-x-2 cursor-pointer" onclick="switchView('dashboard')">
+                <span class="font-heading font-bold text-3xl md:text-4xl text-bw-blue tracking-wide">BlueWay</span>
+            </div>
+            <nav class="hidden md:flex items-center space-x-8 font-semibold text-gray-600 text-lg">
+                <button onclick="switchView('dashboard')" class="hover:text-bw-blue transition-colors">Início</button>
+                <button onclick="switchView('dashboard')" class="text-bw-blue font-bold border-b-4 border-bw-blue pb-1 rounded-sm">Jogos</button>
+                <button onclick="speakText('Aba Descobrir em breve!')" class="hover:text-bw-blue transition-colors opacity-70">Descobrir</button>
+                <button onclick="speakText('Suas conquistas!')" class="hover:text-bw-blue transition-colors opacity-70">Conquistas</button>
+            </nav>
+            <div class="flex items-center space-x-3">
+                <button id="globalAudioBtn" onclick="toggleGlobalAudio()" class="w-11 h-11 rounded-full border-2 border-bw-cardBorder flex items-center justify-center text-bw-blue bg-bw-lightBlue hover:bg-bw-blue hover:text-white transition-all shadow-sm" title="Ouvir instrução da página">
+                    <i class="fa-solid fa-volume-high text-lg"></i>
+                </button>
+                <div class="flex items-center bg-bw-lightBlue border border-bw-cardBorder px-3 py-1.5 rounded-full space-x-2 cursor-pointer hover:bg-blue-100 transition-colors">
+                    <div class="w-8 h-8 rounded-full bg-pink-300 border-2 border-white flex items-center justify-center text-xl">👧</div>
+                    <span class="font-bold text-bw-darkBlue text-sm">Sofia</span>
+                </div>
+                <button onclick="alert('Área do Responsável')" class="hidden sm:inline-block text-xs font-bold text-bw-blue border border-bw-cardBorder px-3 py-2 rounded-full hover:bg-bw-lightBlue transition-all">
+                    Área do responsável
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <main class="flex-grow max-w-7xl w-full mx-auto p-4 md:p-8">
+        <!-- DASHBOARD -->
+        <section id="dashboardView" class="space-y-8">
+            <div>
+                <h1 class="text-3xl md:text-5xl font-bold text-bw-darkBlue tracking-tight">Escolha uma aventura</h1>
+                <p class="text-bw-blue font-semibold text-lg md:text-xl mt-1">6 jogos | Aventuras completas</p>
+            </div>
+
+            <div class="flex flex-wrap gap-3 md:gap-4 border-b border-gray-200 pb-4">
+                <button onclick="filterCategory('all')" id="btnFilterAll" class="filter-btn px-6 py-2.5 rounded-bw-pill text-white font-bold bg-bw-blue shadow-md transition-all">Todos</button>
+                <button onclick="filterCategory('social')" id="btnFilterSocial" class="filter-btn px-6 py-2.5 rounded-bw-pill text-bw-darkBlue font-bold bg-white border border-bw-cardBorder hover:bg-bw-lightBlue transition-all">Socialização</button>
+                <button onclick="filterCategory('emotions')" id="btnFilterEmotions" class="filter-btn px-6 py-2.5 rounded-bw-pill text-bw-darkBlue font-bold bg-white border border-bw-cardBorder hover:bg-bw-lightBlue transition-all">Emoções</button>
+                <button onclick="filterCategory('cognition')" id="btnFilterCognition" class="filter-btn px-6 py-2.5 rounded-bw-pill text-bw-darkBlue font-bold bg-white border border-bw-cardBorder hover:bg-bw-lightBlue transition-all">Cognição</button>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                <!-- CARDS -->
+                <div class="game-card bg-white rounded-bw p-5 border-2 border-bw-cardBorder bw-card-shadow flex flex-col justify-between hover:border-bw-blue transition-all relative" data-category="social">
+                    <span class="absolute top-4 right-4 bg-bw-yellow text-amber-900 text-xs font-extrabold px-3 py-1 rounded-full shadow-sm">Destaque</span>
+                    <div class="flex items-center space-x-4 mb-4">
+                        <div class="w-24 h-24 rounded-2xl bg-pink-100 flex items-center justify-center text-5xl shadow-inner border border-pink-200">🐰</div>
+                        <div class="flex-1">
+                            <h3 class="text-xl font-bold text-gray-800">Minha vez, sua vez</h3>
+                            <p class="text-xs text-gray-500 font-medium leading-relaxed mt-1">Construa uma torre em turnos</p>
+                            <span class="inline-block mt-2 text-xs font-bold text-bw-blue bg-bw-tagSocial px-3 py-1 rounded-full">Socialização</span>
+                        </div>
+                    </div>
+                    <div class="flex space-x-3 pt-2">
+                        <button onclick="launchGame(1)" class="flex-1 bg-bw-blue hover:bg-bw-darkBlue text-white font-bold py-2.5 rounded-bw-pill transition-all text-center">Jogar</button>
+                        <button onclick="showRules(1)" class="flex-1 bg-white hover:bg-bw-lightBlue text-bw-blue border border-bw-blue font-bold py-2.5 rounded-bw-pill transition-all text-center">Regras</button>
+                    </div>
+                </div>
+
+                <div class="game-card bg-white rounded-bw p-5 border-2 border-bw-cardBorder bw-card-shadow flex flex-col justify-between hover:border-bw-blue transition-all relative" data-category="emotions">
+                    <span class="absolute top-4 right-4 bg-bw-yellow text-amber-900 text-xs font-extrabold px-3 py-1 rounded-full shadow-sm">Destaque</span>
+                    <div class="flex items-center space-x-4 mb-4">
+                        <div class="w-24 h-24 rounded-2xl bg-amber-100 flex items-center justify-center text-5xl shadow-inner border border-amber-200">🐻</div>
+                        <div class="flex-1">
+                            <h3 class="text-xl font-bold text-gray-800">Qual é a emoção?</h3>
+                            <p class="text-xs text-gray-500 font-medium leading-relaxed mt-1">3 histórias interativas</p>
+                            <span class="inline-block mt-2 text-xs font-bold text-purple-600 bg-bw-tagEmotion px-3 py-1 rounded-full">Emoções</span>
+                        </div>
+                    </div>
+                    <div class="flex space-x-3 pt-2">
+                        <button onclick="launchGame(3)" class="flex-1 bg-bw-blue hover:bg-bw-darkBlue text-white font-bold py-2.5 rounded-bw-pill transition-all text-center">Jogar</button>
+                        <button onclick="showRules(3)" class="flex-1 bg-white hover:bg-bw-lightBlue text-bw-blue border border-bw-blue font-bold py-2.5 rounded-bw-pill transition-all text-center">Regras</button>
+                    </div>
+                </div>
+
+                <div class="game-card bg-white rounded-bw p-5 border-2 border-bw-cardBorder bw-card-shadow flex flex-col justify-between hover:border-bw-blue transition-all" data-category="social">
+                    <div class="flex items-center space-x-4 mb-4">
+                        <div class="w-24 h-24 rounded-2xl bg-cyan-100 flex items-center justify-center text-5xl shadow-inner border border-cyan-200">🤖</div>
+                        <div class="flex-1">
+                            <h3 class="text-xl font-bold text-gray-800">Posso pedir ajuda</h3>
+                            <p class="text-xs text-gray-500 font-medium leading-relaxed mt-1">Ajude em 3 situações</p>
+                            <span class="inline-block mt-2 text-xs font-bold text-bw-blue bg-bw-tagSocial px-3 py-1 rounded-full">Socialização</span>
+                        </div>
+                    </div>
+                    <div class="flex space-x-3 pt-2">
+                        <button onclick="launchGame(2)" class="flex-1 bg-bw-blue hover:bg-bw-darkBlue text-white font-bold py-2.5 rounded-bw-pill transition-all text-center">Jogar</button>
+                        <button onclick="showRules(2)" class="flex-1 bg-white hover:bg-bw-lightBlue text-bw-blue border border-bw-blue font-bold py-2.5 rounded-bw-pill transition-all text-center">Regras</button>
+                    </div>
+                </div>
+
+                <div class="game-card bg-white rounded-bw p-5 border-2 border-bw-cardBorder bw-card-shadow flex flex-col justify-between hover:border-bw-blue transition-all" data-category="emotions">
+                    <div class="flex items-center space-x-4 mb-4">
+                        <div class="w-24 h-24 rounded-2xl bg-rose-100 flex items-center justify-center text-5xl shadow-inner border border-rose-200">👧</div>
+                        <div class="flex-1">
+                            <h3 class="text-xl font-bold text-gray-800">Como estou me sentindo?</h3>
+                            <p class="text-xs text-gray-500 font-medium leading-relaxed mt-1">Registre emoção e contexto</p>
+                            <span class="inline-block mt-2 text-xs font-bold text-purple-600 bg-bw-tagEmotion px-3 py-1 rounded-full">Emoções</span>
+                        </div>
+                    </div>
+                    <div class="flex space-x-3 pt-2">
+                        <button onclick="launchGame(4)" class="flex-1 bg-bw-blue hover:bg-bw-darkBlue text-white font-bold py-2.5 rounded-bw-pill transition-all text-center">Jogar</button>
+                        <button onclick="showRules(4)" class="flex-1 bg-white hover:bg-bw-lightBlue text-bw-blue border border-bw-blue font-bold py-2.5 rounded-bw-pill transition-all text-center">Regras</button>
+                    </div>
+                </div>
+
+                <div class="game-card bg-white rounded-bw p-5 border-2 border-bw-cardBorder bw-card-shadow flex flex-col justify-between hover:border-bw-blue transition-all" data-category="cognition">
+                    <div class="flex items-center space-x-4 mb-4">
+                        <div class="w-24 h-24 rounded-2xl bg-emerald-100 flex items-center justify-center text-5xl shadow-inner border border-emerald-200">🧩</div>
+                        <div class="flex-1">
+                            <h3 class="text-xl font-bold text-gray-800">Combine as figuras</h3>
+                            <p class="text-xs text-gray-500 font-medium leading-relaxed mt-1">5 rodadas de associação</p>
+                            <span class="inline-block mt-2 text-xs font-bold text-emerald-700 bg-bw-tagCognition px-3 py-1 rounded-full">Cognição</span>
+                        </div>
+                    </div>
+                    <div class="flex space-x-3 pt-2">
+                        <button onclick="launchGame(5)" class="flex-1 bg-bw-blue hover:bg-bw-darkBlue text-white font-bold py-2.5 rounded-bw-pill transition-all text-center">Jogar</button>
+                        <button onclick="showRules(5)" class="flex-1 bg-white hover:bg-bw-lightBlue text-bw-blue border border-bw-blue font-bold py-2.5 rounded-bw-pill transition-all text-center">Regras</button>
+                    </div>
+                </div>
+
+                <div class="game-card bg-white rounded-bw p-5 border-2 border-bw-cardBorder bw-card-shadow flex flex-col justify-between hover:border-bw-blue transition-all" data-category="cognition">
+                    <div class="flex items-center space-x-4 mb-4">
+                        <div class="w-24 h-24 rounded-2xl bg-indigo-100 flex items-center justify-center text-5xl shadow-inner border border-indigo-200">🎲</div>
+                        <div class="flex-1">
+                            <h3 class="text-xl font-bold text-gray-800">Sequência divertida</h3>
+                            <p class="text-xs text-gray-500 font-medium leading-relaxed mt-1">Padrões de 3 níveis</p>
+                            <span class="inline-block mt-2 text-xs font-bold text-emerald-700 bg-bw-tagCognition px-3 py-1 rounded-full">Cognição</span>
+                        </div>
+                    </div>
+                    <div class="flex space-x-3 pt-2">
+                        <button onclick="launchGame(6)" class="flex-1 bg-bw-blue hover:bg-bw-darkBlue text-white font-bold py-2.5 rounded-bw-pill transition-all text-center">Jogar</button>
+                        <button onclick="showRules(6)" class="flex-1 bg-white hover:bg-bw-lightBlue text-bw-blue border border-bw-blue font-bold py-2.5 rounded-bw-pill transition-all text-center">Regras</button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- CONTAINER MODO DE JOGO -->
+        <section id="gameView" class="hidden flex-col bg-white rounded-bw border-2 border-bw-cardBorder p-4 md:p-8 bw-card-shadow relative min-h-[550px]">
+            <div class="flex items-center justify-between border-b border-gray-100 pb-4 mb-6">
+                <button onclick="switchView('dashboard')" class="flex items-center space-x-2 text-bw-blue font-bold hover:text-bw-darkBlue transition-colors bg-bw-lightBlue px-4 py-2 rounded-full">
+                    <i class="fa-solid fa-arrow-left"></i><span>Voltar</span>
+                </button>
+                <h2 id="currentGameTitle" class="text-2xl md:text-3xl font-bold text-bw-darkBlue text-center">Título</h2>
+                <button onclick="speakCurrentInstruction()" class="bg-bw-lightBlue text-bw-blue hover:bg-bw-blue hover:text-white w-10 h-10 rounded-full flex items-center justify-center transition-all">
+                    <i class="fa-solid fa-volume-high"></i>
+                </button>
+            </div>
+
+            <div id="gameCanvas" class="flex-grow flex flex-col items-center justify-center">
+
+                <!-- JOGO 1: MINHA VEZ, SUA VEZ -->
+                <div id="game1Container" class="game-container hidden w-full max-w-2xl flex flex-col items-center">
+                    <div id="turnIndicator" class="mb-6 px-6 py-3 rounded-full text-lg md:text-xl font-bold border-2 transition-all flex items-center space-x-3"></div>
+                    <div class="w-full h-72 bg-bw-accentBg rounded-2xl border-2 border-dashed border-bw-cardBorder flex flex-col-reverse items-center justify-start p-4 overflow-y-auto relative mb-6 shadow-inner">
+                        <div id="towerBase" class="w-48 h-4 bg-gray-300 rounded-full mb-1"></div>
+                        <div id="blocksContainer" class="w-full flex flex-col-reverse items-center space-y-1 space-y-reverse"></div>
+                    </div>
+                    <div id="colorPickerGame1" class="flex gap-2 mb-4">
+                        <span class="font-bold text-gray-600 mt-2">Escolha a cor do seu bloco:</span>
+                        <button onclick="selectColorG1('bg-red-400')" class="w-10 h-10 bg-red-400 rounded-full border-2 border-white shadow-md focus:ring-4 focus:ring-red-200"></button>
+                        <button onclick="selectColorG1('bg-blue-400')" class="w-10 h-10 bg-blue-400 rounded-full border-2 border-white shadow-md focus:ring-4 focus:ring-blue-200"></button>
+                        <button onclick="selectColorG1('bg-emerald-400')" class="w-10 h-10 bg-emerald-400 rounded-full border-2 border-white shadow-md focus:ring-4 focus:ring-emerald-200"></button>
+                    </div>
+                    <div class="flex flex-wrap gap-4 justify-center items-center">
+                        <button id="addBlockBtn" onclick="userPlaceBlock()" class="bg-bw-blue hover:bg-bw-darkBlue text-white font-bold px-8 py-3.5 rounded-bw-pill text-lg shadow-lg disabled:opacity-50 disabled:cursor-not-allowed transition-all">
+                            🧱 Colocar Bloco
+                        </button>
+                        <button onclick="resetGame1()" class="bg-gray-100 hover:bg-gray-200 text-gray-700 font-bold px-5 py-3.5 rounded-bw-pill text-sm transition-all">
+                            🔄 Recomeçar
+                        </button>
+                    </div>
+                </div>
+
+                <!-- JOGO 2: POSSO PEDIR AJUDA -->
+                <div id="game2Container" class="game-container hidden w-full max-w-3xl flex flex-col items-center">
+                    <div class="flex justify-between w-full mb-2 px-4">
+                        <span id="g2LevelIndicator" class="font-bold text-bw-blue">Cenário 1 de 3</span>
+                    </div>
+                    <p id="g2Instruction" class="text-gray-600 text-lg text-center mb-6 font-semibold"></p>
+
+                    <div class="w-full bg-gradient-to-b from-blue-50 to-white rounded-2xl border-2 border-bw-cardBorder p-6 mb-8 flex flex-col md:flex-row items-center justify-around gap-6 relative shadow-sm">
+                        <div class="text-center">
+                            <div id="characterHelpState" class="text-8xl mb-2 transition-transform duration-300"></div>
+                            <span id="characterStatusText" class="inline-block bg-amber-100 text-amber-800 text-sm font-bold px-3 py-1 rounded-full border border-amber-300"></span>
+                        </div>
+                        <div class="flex flex-col items-center bg-white p-4 rounded-xl border border-bw-cardBorder shadow-md">
+                            <span id="g2TargetLabel" class="text-xs font-bold text-gray-400 mb-2">OBJETIVO</span>
+                            <div class="flex space-x-3 items-center">
+                                <div id="g2ActionIcon" class="w-12 h-12 bg-blue-500 rounded-lg flex items-center justify-center text-white text-2xl font-bold">⭐</div>
+                                <div id="targetSlot" class="w-14 h-14 border-4 border-dashed border-red-400 rounded-xl flex items-center justify-center text-2xl bg-red-50">❌</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div id="g2ActionButtons" class="grid grid-cols-1 md:grid-cols-3 gap-4 w-full">
+                        <button onclick="requestHelp('speaking')" class="p-4 bg-white border-2 border-bw-cardBorder hover:border-bw-blue rounded-2xl flex flex-col items-center hover:bg-bw-lightBlue transition-all text-center group">
+                            <span class="text-4xl mb-2 group-hover:scale-110 transition-transform">🗣️</span>
+                            <span class="font-bold text-bw-darkBlue text-lg">Falando</span>
+                        </button>
+                        <button onclick="requestHelp('gesture')" class="p-4 bg-white border-2 border-bw-cardBorder hover:border-bw-blue rounded-2xl flex flex-col items-center hover:bg-bw-lightBlue transition-all text-center group">
+                            <span class="text-4xl mb-2 group-hover:scale-110 transition-transform">🖐️</span>
+                            <span class="font-bold text-bw-darkBlue text-lg">Gesto</span>
+                        </button>
+                        <button onclick="requestHelp('card')" class="p-4 bg-white border-2 border-bw-cardBorder hover:border-bw-blue rounded-2xl flex flex-col items-center hover:bg-bw-lightBlue transition-all text-center group">
+                            <span class="text-4xl mb-2 group-hover:scale-110 transition-transform">🖼️</span>
+                            <span class="font-bold text-bw-darkBlue text-lg">Cartão</span>
+                        </button>
+                    </div>
+
+                    <div id="helpFeedbackArea" class="mt-6 w-full text-center hidden flex-col items-center">
+                        <div class="p-4 bg-emerald-100 border border-emerald-300 text-emerald-800 rounded-xl font-bold text-lg mb-3">
+                            🤝 Ajuda recebida com sucesso!
+                        </div>
+                        <button id="g2NextBtn" onclick="nextLevelG2()" class="bg-bw-blue text-white px-6 py-2 rounded-full font-bold shadow-md">Próxima Situação ➡️</button>
+                    </div>
+                </div>
+
+                <!-- JOGO 3: QUAL É A EMOÇÃO? -->
+                <div id="game3Container" class="game-container hidden w-full max-w-2xl flex flex-col items-center">
+                    <div class="flex justify-between w-full mb-2 px-4">
+                        <span id="g3LevelIndicator" class="font-bold text-bw-blue">História 1 de 3</span>
+                    </div>
+                    <div class="w-full bg-gradient-to-r from-purple-50 to-indigo-50 border-2 border-purple-200 rounded-2xl p-6 mb-6 flex flex-col md:flex-row items-center gap-6 shadow-sm">
+                        <div id="storyEmoji" class="text-7xl bg-white p-4 rounded-2xl border border-purple-100 shadow-md"></div>
+                        <div class="flex-1 text-center md:text-left">
+                            <h3 id="storyTitle" class="text-xl font-bold text-purple-900 mt-2"></h3>
+                            <p id="storyDescription" class="text-gray-600 text-sm mt-1"></p>
+                        </div>
+                    </div>
+                    <p class="text-gray-700 font-bold mb-4 text-center">Como o personagem pode estar se sentindo?</p>
+                    <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 w-full mb-6" id="g3EmotionGrid">
+                        <!-- Botões injetados via JS -->
+                    </div>
+                    <div id="emotionFeedback" class="w-full text-center hidden flex-col items-center p-4 bg-purple-100 text-purple-900 rounded-xl border border-purple-300 font-bold">
+                        <span id="g3FeedbackText" class="mb-3"></span>
+                        <button onclick="nextLevelG3()" class="bg-purple-600 text-white px-6 py-2 rounded-full font-bold shadow-md text-sm">Próxima História ➡️</button>
+                    </div>
+                </div>
+
+                <!-- JOGO 4: COMO ESTOU ME SENTINDO? -->
+                <div id="game4Container" class="game-container hidden w-full max-w-2xl flex flex-col items-center">
+                    <div id="g4Step1" class="w-full">
+                        <p class="text-gray-600 font-semibold mb-4 text-center text-lg">Como você está se sentindo agora?</p>
+                        <div class="grid grid-cols-2 sm:grid-cols-4 gap-4 w-full mb-6">
+                            <div onclick="toggleFeeling(this, 'Alegre')" class="feeling-card p-4 bg-white border-2 border-bw-cardBorder rounded-2xl flex flex-col items-center cursor-pointer hover:border-bw-blue transition-all"><span class="text-5xl mb-2">😊</span><span class="font-bold text-gray-700 text-sm">Alegre</span></div>
+                            <div onclick="toggleFeeling(this, 'Calmo')" class="feeling-card p-4 bg-white border-2 border-bw-cardBorder rounded-2xl flex flex-col items-center cursor-pointer hover:border-bw-blue transition-all"><span class="text-5xl mb-2">😌</span><span class="font-bold text-gray-700 text-sm">Calmo</span></div>
+                            <div onclick="toggleFeeling(this, 'Cansado')" class="feeling-card p-4 bg-white border-2 border-bw-cardBorder rounded-2xl flex flex-col items-center cursor-pointer hover:border-bw-blue transition-all"><span class="text-5xl mb-2">🥱</span><span class="font-bold text-gray-700 text-sm">Cansado</span></div>
+                            <div onclick="toggleFeeling(this, 'Frustrado')" class="feeling-card p-4 bg-white border-2 border-bw-cardBorder rounded-2xl flex flex-col items-center cursor-pointer hover:border-bw-blue transition-all"><span class="text-5xl mb-2">😤</span><span class="font-bold text-gray-700 text-sm">Frustrado</span></div>
+                        </div>
+                        <div class="text-center">
+                            <button onclick="goToG4Step2()" class="bg-bw-blue text-white font-bold px-8 py-3 rounded-bw-pill text-lg shadow-md">Continuar</button>
+                        </div>
+                    </div>
+                    
+                    <div id="g4Step2" class="w-full hidden">
+                        <p class="text-gray-600 font-semibold mb-4 text-center text-lg">Onde você está ou o que está fazendo?</p>
+                        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 w-full mb-6">
+                            <div onclick="toggleContext(this, 'Em Casa')" class="context-card p-4 bg-white border-2 border-bw-cardBorder rounded-2xl flex flex-col items-center cursor-pointer"><span class="text-4xl mb-2">🏠</span><span class="font-bold">Em Casa</span></div>
+                            <div onclick="toggleContext(this, 'Na Escola')" class="context-card p-4 bg-white border-2 border-bw-cardBorder rounded-2xl flex flex-col items-center cursor-pointer"><span class="text-4xl mb-2">🎒</span><span class="font-bold">Na Escola</span></div>
+                            <div onclick="toggleContext(this, 'Brincando')" class="context-card p-4 bg-white border-2 border-bw-cardBorder rounded-2xl flex flex-col items-center cursor-pointer"><span class="text-4xl mb-2">⚽</span><span class="font-bold">Brincando</span></div>
+                        </div>
+                        <div class="flex justify-center space-x-4">
+                            <button onclick="backToG4Step1()" class="bg-gray-200 text-gray-700 font-bold px-6 py-3 rounded-bw-pill">Voltar</button>
+                            <button onclick="saveFeelings()" class="bg-emerald-500 hover:bg-emerald-600 text-white font-bold px-8 py-3 rounded-bw-pill text-lg shadow-md flex items-center space-x-2">
+                                <span>Guardar momento</span><span>❤️</span>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- JOGO 5: COMBINE AS FIGURAS -->
+                <div id="game5Container" class="game-container hidden w-full max-w-2xl flex flex-col items-center">
+                    <div class="flex items-center justify-between w-full mb-4">
+                        <span id="g5LevelIndicator" class="font-bold text-bw-blue">Rodada 1 de 5</span>
+                        <button onclick="giveHintGame5()" class="text-xs bg-amber-100 text-amber-800 font-bold px-3 py-1.5 rounded-full hover:bg-amber-200 border border-amber-300">💡 Pedir Dica</button>
+                    </div>
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-6 w-full items-center mb-6">
+                        <div class="bg-emerald-50 border-2 border-emerald-300 rounded-2xl p-6 flex flex-col items-center shadow-sm">
+                            <span class="text-xs font-bold text-emerald-700 mb-2">REFERÊNCIA</span>
+                            <div id="targetShape" class="text-7xl"></div>
+                        </div>
+                        <div id="optionsShapeGrid" class="md:col-span-2 grid grid-cols-2 gap-4"></div>
+                    </div>
+                    <div id="game5Feedback" class="text-center font-bold text-emerald-700 h-6"></div>
+                </div>
+
+                <!-- JOGO 6: SEQUÊNCIA DIVERTIDA -->
+                <div id="game6Container" class="game-container hidden w-full max-w-2xl flex flex-col items-center">
+                    <div class="flex justify-between w-full mb-4 px-4">
+                        <span id="g6LevelIndicator" class="font-bold text-bw-blue">Nível 1 de 3</span>
+                    </div>
+                    <p class="text-gray-600 font-bold mb-4 text-center">Qual é o próximo elemento da sequência?</p>
+                    <div id="g6SequenceDisplay" class="w-full bg-indigo-50 border-2 border-indigo-200 rounded-2xl p-6 mb-6 flex items-center justify-center space-x-2 md:space-x-4 overflow-x-auto">
+                        <!-- Injetado dinamicamente -->
+                    </div>
+                    <div id="sequenceOptions" class="flex space-x-4 mb-6"></div>
+                    <div class="flex space-x-3">
+                        <button onclick="giveHintGame6()" class="text-xs bg-amber-100 text-amber-800 font-bold px-4 py-2 rounded-full border border-amber-300">💡 Pedir Dica</button>
+                    </div>
+                </div>
+
+            </div>
+        </section>
+    </main>
+
+    <!-- MODAL DE REGRAS -->
+    <div id="rulesModal" class="fixed inset-0 bg-black/50 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
+        <div class="bg-white rounded-bw p-6 md:p-8 max-w-md w-full border-2 border-bw-cardBorder bw-card-shadow relative">
+            <h3 id="modalTitle" class="text-2xl font-bold text-bw-darkBlue mb-3">Regras do Jogo</h3>
+            <p id="modalCategory" class="text-xs font-bold uppercase tracking-wider text-bw-blue mb-2"></p>
+            <div class="my-4 p-4 bg-bw-lightBlue rounded-xl text-gray-700 text-sm leading-relaxed space-y-3">
+                <p id="modalObjective"><strong>Objetivo:</strong> ...</p>
+                <p id="modalApplication"><strong>Como aplicar:</strong> ...</p>
+            </div>
+            <div class="flex space-x-3 pt-2">
+                <button onclick="closeRulesModal()" class="flex-1 bg-gray-200 hover:bg-gray-300 text-gray-800 font-bold py-2.5 rounded-bw-pill transition-all">Fechar</button>
+                <button id="modalPlayBtn" class="flex-1 bg-bw-blue hover:bg-bw-darkBlue text-white font-bold py-2.5 rounded-bw-pill transition-all">Jogar Agora</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- RODAPÉ -->
+    <footer class="bg-white border-t border-bw-cardBorder py-6 px-4 text-center text-xs text-gray-500">
+        <p>© 2026 Plataforma BlueWay - Ambiente inclusivo, previsível e acessível.</p>
+    </footer>
+
+    <script>
+        let currentActiveGame = null;
+        let isAudioMuted = false;
+
+        const gameRulesData = {
+            1: { title: "Minha vez, sua vez", category: "Socialização", objective: "Praticar a alternância de turnos, agora escolhendo a cor do bloco para montar a torre juntos.", application: "Mostre que as escolhas de ambos constroem o resultado final." },
+            2: { title: "Posso pedir ajuda", category: "Socialização", objective: "Explorar formas de pedir ajuda em 3 cenários diferentes da rotina.", application: "Reforce que falar, apontar ou usar cartão são igualmente válidos." },
+            3: { title: "Qual é a emoção?", category: "Emoções", objective: "Interpretar como o personagem se sente em 3 diferentes histórias.", application: "Valide as respostas da criança, focando na empatia e interpretação livre." },
+            4: { title: "Como estou me sentindo?", category: "Emoções", objective: "Registrar emoções e associá-las ao contexto do ambiente (Casa, Escola, etc).", application: "Use como check-in diário. Sem respostas certas ou erradas." },
+            5: { title: "Combine as figuras", category: "Cognição", objective: "5 rodadas de associação visual com complexidade progressiva.", application: "Incentive a observação de detalhes sutis (cores e formas)." },
+            6: { title: "Sequência divertida", category: "Cognição", objective: "Completar 3 níveis de padrões lógicos (AB, AABB, ABC).", application: "Se houver erro, repita o padrão em voz alta para ajudar." }
+        };
+
+        function switchView(viewName) {
+            document.getElementById('dashboardView').classList.toggle('hidden', viewName !== 'dashboard');
+            const gv = document.getElementById('gameView');
+            if(viewName === 'game') { gv.classList.remove('hidden'); gv.classList.add('flex'); }
+            else { gv.classList.add('hidden'); gv.classList.remove('flex'); window.speechSynthesis.cancel(); }
+        }
+
+        function filterCategory(category) {
+            const cards = document.querySelectorAll('.game-card');
+            document.querySelectorAll('.filter-btn').forEach(btn => {
+                btn.className = 'filter-btn px-6 py-2.5 rounded-bw-pill text-bw-darkBlue font-bold bg-white border border-bw-cardBorder hover:bg-bw-lightBlue transition-all';
+            });
+            const activeBtnId = category === 'all' ? 'btnFilterAll' : category === 'social' ? 'btnFilterSocial' : category === 'emotions' ? 'btnFilterEmotions' : 'btnFilterCognition';
+            document.getElementById(activeBtnId).className = 'filter-btn px-6 py-2.5 rounded-bw-pill text-white font-bold bg-bw-blue shadow-md transition-all';
+            
+            cards.forEach(c => c.classList.toggle('hidden', category !== 'all' && c.dataset.category !== category));
+        }
+
+        function showRules(gameId) {
+            const data = gameRulesData[gameId];
+            document.getElementById('modalTitle').innerText = data.title;
+            document.getElementById('modalCategory').innerText = data.category;
+            document.getElementById('modalObjective').innerHTML = `<strong>Objetivo:</strong> ${data.objective}`;
+            document.getElementById('modalApplication').innerHTML = `<strong>Aplicação:</strong> ${data.application}`;
+            document.getElementById('modalPlayBtn').onclick = () => { closeRulesModal(); launchGame(gameId); };
+            document.getElementById('rulesModal').classList.remove('hidden');
+            speakText(data.title + ". " + data.objective);
+        }
+        function closeRulesModal() { document.getElementById('rulesModal').classList.add('hidden'); }
+
+        function launchGame(gameId) {
+            currentActiveGame = gameId;
+            switchView('game');
+            document.querySelectorAll('.game-container').forEach(c => c.classList.add('hidden'));
+            document.getElementById('currentGameTitle').innerText = gameRulesData[gameId].title;
+            window[`initGame${gameId}`]();
+        }
+
+        function speakText(text) {
+            if ('speechSynthesis' in window && !isAudioMuted) {
+                window.speechSynthesis.cancel();
+                const u = new SpeechSynthesisUtterance(text); u.lang = 'pt-BR'; u.rate = 0.95;
+                window.speechSynthesis.speak(u);
+            }
+        }
+        function speakCurrentInstruction() { if(currentActiveGame) speakText(gameRulesData[currentActiveGame].title + ". " + gameRulesData[currentActiveGame].objective); }
+        function toggleGlobalAudio() {
+            isAudioMuted = !isAudioMuted;
+            const b = document.getElementById('globalAudioBtn');
+            b.className = isAudioMuted ? 'w-11 h-11 rounded-full border-2 flex items-center justify-center text-gray-400 bg-gray-100 transition-all' : 'w-11 h-11 rounded-full border-2 border-bw-cardBorder flex items-center justify-center text-bw-blue bg-bw-lightBlue hover:bg-bw-blue hover:text-white transition-all shadow-sm';
+            if(!isAudioMuted) speakText("Áudio ativado"); else window.speechSynthesis.cancel();
+        }
+
+        // ================= JOGO 1 =================
+        let isUserTurn = true, blockCount = 0, g1Timer = null, userColor = 'bg-blue-400';
+        const botColors = ['bg-yellow-400', 'bg-purple-400'];
+        function selectColorG1(color) { userColor = color; speakText("Cor escolhida."); }
+        function initGame1() {
+            document.getElementById('game1Container').classList.remove('hidden');
+            document.getElementById('blocksContainer').innerHTML = '';
+            blockCount = 0; isUserTurn = true; updateTurnUI();
+            document.getElementById('colorPickerGame1').classList.remove('hidden');
+            speakText("Escolha a cor do seu bloco e coloque na torre.");
+        }
+        function updateTurnUI() {
+            const ind = document.getElementById('turnIndicator'), btn = document.getElementById('addBlockBtn');
+            if (blockCount >= 6) {
+                ind.className = "mb-6 px-6 py-3 rounded-full text-lg font-bold bg-blue-100 text-blue-800 border-blue-300";
+                ind.innerHTML = "🎉 Torre Concluída! Parabéns!";
+                btn.disabled = true; document.getElementById('colorPickerGame1').classList.add('hidden');
+                confetti({particleCount:100, spread:70}); return;
+            }
+            if (isUserTurn) {
+                ind.className = "mb-6 px-6 py-3 rounded-full text-lg font-bold bg-emerald-100 text-emerald-800 border-emerald-300 turn-active flex items-center space-x-2";
+                ind.innerHTML = `<span>🫵 Sua Vez!</span>`; btn.disabled = false;
+            } else {
+                ind.className = "mb-6 px-6 py-3 rounded-full text-lg font-bold bg-amber-100 text-amber-800 border-amber-300 flex items-center space-x-2";
+                ind.innerHTML = `<span>🤖 Vez do Amiguinho...</span>`; btn.disabled = true;
+                g1Timer = setTimeout(() => botPlaceBlock(), 2000);
+            }
+        }
+        function userPlaceBlock() { if(!isUserTurn) return; addBlockVisual('Você', userColor); isUserTurn = false; updateTurnUI(); }
+        function botPlaceBlock() { addBlockVisual('Robô', botColors[Math.floor(Math.random()*botColors.length)]); isUserTurn = true; updateTurnUI(); }
+        function addBlockVisual(label, color) {
+            blockCount++;
+            const b = document.createElement('div');
+            b.className = `w-40 h-10 ${color} text-white font-bold rounded-lg flex items-center justify-center shadow-md block-anim transform scale-95 border-2 border-white/40`;
+            b.innerText = `${label} (${blockCount})`;
+            document.getElementById('blocksContainer').appendChild(b);
+            setTimeout(() => b.classList.remove('scale-95'), 50);
+        }
+        function resetGame1() { clearTimeout(g1Timer); initGame1(); }
+
+        // ================= JOGO 2 =================
+        const g2Levels = [
+            { id:1, char:'🤖', issue:'Brinquedo emperrado!', targetLabel:'CAIXA', targetIcon:'📦', successIcon:'⭐' },
+            { id:2, char:'🐻', issue:'Livro muito alto!', targetLabel:'PRATELEIRA', targetIcon:'📚', successIcon:'📖' },
+            { id:3, char:'👧', issue:'Cadarço solto!', targetLabel:'TÊNIS', targetIcon:'👟', successIcon:'🎀' }
+        ];
+        let g2Current = 0;
+        function initGame2() { document.getElementById('game2Container').classList.remove('hidden'); g2Current = 0; loadLevelG2(); }
+        function loadLevelG2() {
+            const data = g2Levels[g2Current];
+            document.getElementById('g2LevelIndicator').innerText = `Cenário ${data.id} de 3`;
+            document.getElementById('g2Instruction').innerText = `O amiguinho está com um problema: ${data.issue} Como ele pode pedir ajuda?`;
+            document.getElementById('characterHelpState').innerText = data.char;
+            document.getElementById('characterStatusText').innerText = data.issue + ' 😖';
+            document.getElementById('characterStatusText').className = 'inline-block bg-amber-100 text-amber-800 text-sm font-bold px-3 py-1 rounded-full border border-amber-300';
+            document.getElementById('g2TargetLabel').innerText = data.targetLabel;
+            document.getElementById('g2ActionIcon').innerText = data.targetIcon;
+            document.getElementById('targetSlot').innerText = '❌';
+            document.getElementById('targetSlot').className = 'w-14 h-14 border-4 border-dashed border-red-400 rounded-xl flex items-center justify-center text-2xl bg-red-50';
+            document.getElementById('helpFeedbackArea').classList.add('hidden');
+            document.getElementById('g2ActionButtons').classList.remove('hidden');
+            document.getElementById('g2NextBtn').innerText = (g2Current === g2Levels.length-1) ? "Finalizar Jogo" : "Próxima Situação ➡️";
+            speakText(document.getElementById('g2Instruction').innerText);
+        }
+        function requestHelp(type) {
+            const data = g2Levels[g2Current];
+            document.getElementById('characterHelpState').innerText = data.char + '✨';
+            document.getElementById('characterStatusText').innerText = 'Ajuda recebida!';
+            document.getElementById('characterStatusText').className = 'inline-block bg-emerald-100 text-emerald-800 text-sm font-bold px-3 py-1 rounded-full border border-emerald-300';
+            document.getElementById('targetSlot').innerText = data.successIcon;
+            document.getElementById('targetSlot').className = 'w-14 h-14 border-4 border-solid border-emerald-500 rounded-xl flex items-center justify-center text-2xl bg-emerald-100 transform scale-110';
+            document.getElementById('helpFeedbackArea').classList.remove('hidden');
+            document.getElementById('g2ActionButtons').classList.add('hidden');
+            confetti({particleCount:40, spread:50});
+            speakText("Muito bem! A ajuda chegou e o problema foi resolvido.");
+        }
+        function nextLevelG2() {
+            if(g2Current < g2Levels.length - 1) { g2Current++; loadLevelG2(); }
+            else { alert("Parabéns! Você ajudou todos os amigos!"); switchView('dashboard'); }
+        }
+
+        // ================= JOGO 3 =================
+        const g3Levels = [
+            { emoji:'🍦💥', title:'O sorvete caiu!', desc:'Pipoca estava feliz, mas o sorvete caiu no chão.', opts:[{e:'😢',t:'Triste'},{e:'😠',t:'Chateado'},{e:'😮',t:'Surpreso'},{e:'❓',t:'Não Sei'}] },
+            { emoji:'🎁✨', title:'Presente surpresa!', desc:'A vovó chegou com um presente embrulhado.', opts:[{e:'🤩',t:'Feliz'},{e:'😮',t:'Surpreso'},{e:'🤔',t:'Curioso'},{e:'❓',t:'Não Sei'}] },
+            { emoji:'🌩️🚪', title:'Barulho forte!', desc:'Deu um trovão muito alto lá fora.', opts:[{e:'😨',t:'Assustado'},{e:'😮',t:'Surpreso'},{e:'😌',t:'Calmo'},{e:'❓',t:'Não Sei'}] }
+        ];
+        let g3Current = 0;
+        function initGame3() { document.getElementById('game3Container').classList.remove('hidden'); g3Current = 0; loadLevelG3(); }
+        function loadLevelG3() {
+            const data = g3Levels[g3Current];
+            document.getElementById('g3LevelIndicator').innerText = `História ${g3Current+1} de 3`;
+            document.getElementById('storyEmoji').innerText = data.emoji;
+            document.getElementById('storyTitle').innerText = data.title;
+            document.getElementById('storyDescription').innerText = data.desc;
+            document.getElementById('emotionFeedback').classList.add('hidden');
+            const grid = document.getElementById('g3EmotionGrid'); grid.innerHTML = '';
+            data.opts.forEach(o => {
+                const btn = document.createElement('button');
+                btn.className = 'p-3 bg-white border-2 border-bw-cardBorder rounded-xl hover:border-purple-400 flex flex-col items-center hover:bg-purple-50 transition-all';
+                btn.innerHTML = `<span class="text-4xl mb-1">${o.e}</span><span class="font-bold text-gray-700 text-sm">${o.t}</span>`;
+                btn.onclick = () => chooseEmotionG3(o.t, o.e);
+                grid.appendChild(btn);
+            });
+            speakText(data.title + ". " + data.desc);
+        }
+        function chooseEmotionG3(txt, emoji) {
+            const fb = document.getElementById('emotionFeedback'); fb.classList.remove('hidden');
+            document.getElementById('g3FeedbackText').innerText = `Você escolheu "${txt} ${emoji}". Sentimento acolhido!`;
+            speakText(`Entendido, ${txt}.`); confetti({particleCount:30});
+        }
+        function nextLevelG3() {
+            if(g3Current < g3Levels.length - 1) { g3Current++; loadLevelG3(); }
+            else { alert("Parabéns! Histórias concluídas!"); switchView('dashboard'); }
+        }
+
+        // ================= JOGO 4 =================
+        let selFeelings = [], selContext = "";
+        function initGame4() {
+            document.getElementById('game4Container').classList.remove('hidden');
+            document.getElementById('g4Step1').classList.remove('hidden');
+            document.getElementById('g4Step2').classList.add('hidden');
+            selFeelings = []; selContext = "";
+            document.querySelectorAll('.feeling-card, .context-card').forEach(c => c.classList.remove('border-bw-blue','bg-blue-50','ring-2','ring-bw-blue'));
+            speakText("Como você está se sentindo agora?");
+        }
+        function toggleFeeling(el, name) {
+            el.classList.toggle('border-bw-blue'); el.classList.toggle('bg-blue-50'); el.classList.toggle('ring-2'); el.classList.toggle('ring-bw-blue');
+            if(selFeelings.includes(name)) selFeelings = selFeelings.filter(f => f!==name); else selFeelings.push(name);
+        }
+        function goToG4Step2() {
+            if(selFeelings.length===0) return speakText("Escolha pelo menos um sentimento.");
+            document.getElementById('g4Step1').classList.add('hidden'); document.getElementById('g4Step2').classList.remove('hidden');
+            speakText("Onde você está no momento?");
+        }
+        function backToG4Step1() { document.getElementById('g4Step2').classList.add('hidden'); document.getElementById('g4Step1').classList.remove('hidden'); }
+        function toggleContext(el, name) {
+            document.querySelectorAll('.context-card').forEach(c => c.classList.remove('border-bw-blue','bg-blue-50','ring-2','ring-bw-blue'));
+            el.classList.add('border-bw-blue','bg-blue-50','ring-2','ring-bw-blue');
+            selContext = name;
+        }
+        function saveFeelings() {
+            if(!selContext) return speakText("Escolha o lugar.");
+            confetti({particleCount:60, spread:70});
+            alert(`Registro Salvo: ${selFeelings.join(', ')} | Contexto: ${selContext}`);
+            switchView('dashboard');
+        }
+
+        // ================= JOGO 5 =================
+        const g5Shapes = [
+            { t:'🐶', o:['🐱','🐶','🐰','🦊'], c:1 }, { t:'⭐', o:['⭐','🌙','☀️','☁️'], c:0 },
+            { t:'🚗', o:['🚀','✈️','🚗','🚲'], c:2 }, { t:'🍎', o:['🍓','🍎','🍒','🍉'], c:1 }, { t:'🟦', o:['🟥','🟩','🟨','🟦'], c:3 }
+        ];
+        let g5Current = 0;
+        function initGame5() { document.getElementById('game5Container').classList.remove('hidden'); g5Current = 0; loadLevelG5(); }
+        function loadLevelG5() {
+            const data = g5Shapes[g5Current];
+            document.getElementById('g5LevelIndicator').innerText = `Rodada ${g5Current+1} de 5`;
+            document.getElementById('targetShape').innerText = data.t; document.getElementById('game5Feedback').innerText = '';
+            const grid = document.getElementById('optionsShapeGrid'); grid.innerHTML = '';
+            data.o.forEach((opt, i) => {
+                const btn = document.createElement('button');
+                btn.className = 'shape-option p-6 bg-white border-2 border-bw-cardBorder hover:border-emerald-400 rounded-2xl text-5xl flex items-center justify-center hover:bg-emerald-50 transition-all shadow-sm';
+                btn.innerText = opt; btn.onclick = () => checkShapeChoice(i, data.c);
+                grid.appendChild(btn);
+            });
+            speakText("Ache a figura igual.");
+        }
+        function checkShapeChoice(sel, cor) {
+            const fb = document.getElementById('game5Feedback');
+            if(sel===cor) {
+                fb.innerText = '✨ Correto!'; speakText('Correto!'); confetti({particleCount:40});
+                setTimeout(() => {
+                    if(g5Current < g5Shapes.length-1) { g5Current++; loadLevelG5(); }
+                    else { alert("Você concluiu todas as rodadas!"); switchView('dashboard'); }
+                }, 1500);
+            } else { fb.innerText = 'Tente novamente.'; speakText('Tente novamente.'); }
+        }
+        function giveHintGame5() { document.querySelectorAll('.shape-option')[g5Shapes[g5Current].c].classList.add('ring-4','ring-amber-300','bg-amber-50'); }
+
+        // ================= JOGO 6 =================
+        const g6Levels = [
+            { seq:['🔴','🟦','🔴','🟦'], target:'🔴', opts:['🔴','🟦','🟢'] },
+            { seq:['⭐','⭐','🌙','⭐','⭐'], target:'🌙', opts:['🌙','⭐','☀️'] },
+            { seq:['🚗','🚲','✈️','🚗','🚲'], target:'✈️', opts:['✈️','🚗','🚲'] }
+        ];
+        let g6Current = 0;
+        function initGame6() { document.getElementById('game6Container').classList.remove('hidden'); g6Current = 0; loadLevelG6(); }
+        function loadLevelG6() {
+            const data = g6Levels[g6Current];
+            document.getElementById('g6LevelIndicator').innerText = `Nível ${g6Current+1} de 3`;
+            const disp = document.getElementById('g6SequenceDisplay'); disp.innerHTML = '';
+            data.seq.forEach(s => {
+                const b = document.createElement('div'); b.className = 'text-5xl md:text-6xl bg-white p-3 rounded-xl border border-indigo-100 shadow-sm'; b.innerText = s; disp.appendChild(b);
+            });
+            const tg = document.createElement('div'); tg.id='seqTarget'; tg.className = 'text-5xl md:text-6xl bg-amber-100 p-3 rounded-xl border-2 border-dashed border-amber-400 text-amber-600 font-bold flex items-center justify-center w-20 h-20'; tg.innerText = '?';
+            disp.appendChild(tg);
+            const opts = document.getElementById('sequenceOptions'); opts.innerHTML = '';
+            data.opts.forEach(emoji => {
+                const b = document.createElement('button'); b.className = 'p-4 bg-white border-2 border-bw-cardBorder hover:border-indigo-400 rounded-2xl text-4xl hover:bg-indigo-50 w-20 h-20 flex items-center justify-center'; b.innerText = emoji;
+                b.onclick = () => checkSequence(emoji, data.target); opts.appendChild(b);
+            });
+            speakText("Qual é o próximo elemento da sequência?");
+        }
+        function checkSequence(sel, cor) {
+            if(sel===cor) {
+                const t = document.getElementById('seqTarget'); t.innerText = cor; t.className = 'text-5xl md:text-6xl bg-emerald-100 p-3 rounded-xl border-2 border-emerald-400 transform scale-110 flex items-center justify-center w-20 h-20';
+                speakText("Excelente!"); confetti({particleCount:50});
+                setTimeout(() => {
+                    if(g6Current < g6Levels.length-1) { g6Current++; loadLevelG6(); }
+                    else { alert("Você é um mestre dos padrões!"); switchView('dashboard'); }
+                }, 1500);
+            } else { speakText("Quase lá! Tente outra vez."); }
+        }
+        function giveHintGame6() { speakText("Observe como os itens se repetem desde o começo!"); }
+    </script>
+</body>
+</html>
